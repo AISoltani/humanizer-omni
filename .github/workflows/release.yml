@@ -1,0 +1,92 @@
+# Publishes a GitHub release with humanizer-omni-vX.Y.Z.zip attached, by itself.
+# It runs on every push to the main branch. When the VERSION file holds a version
+# that has no release yet, it runs the tests, builds the ZIP with dev/package.py
+# and publishes release vX.Y.Z with notes taken from CHANGELOG.md.
+# Pushes that keep the same version do nothing. You can also start it by hand
+# from the Actions tab (Release, then Run workflow).
+name: Release
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check that the upload is complete and the version is new
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in VERSION SKILL.md CHANGELOG.md README.md dev/package.py dev/validate.py scripts/hz.py tests/test_context.py; do
+            if [ ! -f "$f" ]; then
+              echo "::notice::$f is not in the repository yet, so no release this time."
+              echo "go=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          v="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" > /dev/null 2>&1; then
+            echo "::notice::Release v$v already exists. Change VERSION to publish a new one."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.check.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Run the tests
+        if: steps.check.outputs.go == 'true'
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest -q tests
+
+      - name: Build the release ZIP
+        if: steps.check.outputs.go == 'true'
+        run: python dev/package.py
+
+      - name: Write the release notes
+        if: steps.check.outputs.go == 'true'
+        env:
+          V: ${{ steps.check.outputs.version }}
+        run: |
+          python - > "$RUNNER_TEMP/notes.md" <<'PY'
+          import os, re
+          v = os.environ["V"]
+          repo = os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## " + re.escape(v) + r"\b[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+          print(m.group(1).strip() if m else "See CHANGELOG.md.")
+          print()
+          print("### Install")
+          print()
+          print(f"Download `humanizer-omni-v{v}.zip` below. Upload it on the Skills page of Claude, ChatGPT or Gemini, "
+                f"or unzip it and run `bash install.sh` for Claude Code, Codex, Gemini CLI, Cursor and Copilot. "
+                f"Full guide: [INSTALL.md]({repo}/blob/v{v}/INSTALL.md)")
+          PY
+
+      - name: Publish the release
+        if: steps.check.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.check.outputs.version }}
+        run: |
+          gh release create "v$V" "../dist/humanizer-omni-v$V.zip" \
+            --title "Humanizer Omni $V" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --target "$GITHUB_SHA"

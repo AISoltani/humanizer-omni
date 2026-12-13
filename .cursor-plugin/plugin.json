@@ -1,0 +1,16 @@
+{
+  "name": "humanizer-omni",
+  "description": "Rewrite AI-sounding text so it reads like a person wrote it, without changing what it says.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Humanizer Omni contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "editing",
+    "humanize",
+    "prose",
+    "style"
+  ]
+}

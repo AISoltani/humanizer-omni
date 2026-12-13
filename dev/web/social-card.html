@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+body{margin:0;width:1280px;height:640px;overflow:hidden;font-family:Inter,'DM Sans','DejaVu Sans',sans-serif;color:#fff;
+background:radial-gradient(circle at 16% 40%,rgba(4,190,255,.20),transparent 45%),radial-gradient(circle at 80% 18%,rgba(135,80,255,.30),transparent 50%),linear-gradient(135deg,#070a1c,#170c33);position:relative}
+.bust{position:absolute;right:40px;top:12px;height:600px;opacity:.95;
+-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 44%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 44%,#000 50%,transparent 100%)}
+.wrap{position:absolute;left:84px;top:92px;width:760px}
+.brand{display:flex;align-items:center;gap:26px}
+.brand img{width:104px;height:104px;border-radius:24px;box-shadow:0 10px 40px rgba(4,190,255,.35)}
+h1{margin:0;font-size:76px;line-height:1;font-weight:800;letter-spacing:-1.5px}
+h1 span{background:linear-gradient(90deg,#04beff,#8750ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin:44px 0 0;font-size:36px;line-height:1.28;font-weight:600;color:#f1f3ff}
+.sub{margin:18px 0 0;font-size:23px;line-height:1.45;color:#a9b0d6}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.chip{padding:8px 16px;border-radius:999px;font-size:18px;font-weight:600;color:#e6e9ff;background:rgba(255,255,255,.06);border:1px solid rgba(135,80,255,.55)}
+.chip.c{border-color:rgba(4,190,255,.6)}
+.score{position:absolute;right:70px;bottom:58px;padding:16px 22px;border-radius:18px;background:rgba(10,12,32,.78);border:1px solid rgba(255,255,255,.14);font-size:19px;color:#a9b0d6;backdrop-filter:blur(6px)}
+.score b{font-size:34px;color:#fff;margin:0 6px}
+.score .a{color:#ff6b8a}.score .h{color:#3ee0a8}
+</style></head><body>
+<img class="bust" src="bust.jpg">
+<div class="wrap">
+ <div class="brand"><img src="logo-256.png"><h1>Humanizer <span>Omni</span></h1></div>
+ <p class="tag">AI drafts that read like a person wrote them, with every fact kept.</p>
+ <p class="sub">Spots the genre on its own (academic, professional, social, technical) and works in 13 languages.</p>
+ <div class="chips"><span class="chip c">Claude</span><span class="chip">ChatGPT</span><span class="chip c">Gemini</span><span class="chip">Codex</span><span class="chip c">Cursor</span><span class="chip">MCP</span><span class="chip c">CLI</span></div>
+</div>
+<div class="score">AI score <b class="a">95</b> to <b class="h">0</b> after one pass</div>
+</body></html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Signal</title>
+<meta name="claude:search" content="A 3D particle bust that reacts to the text you type: machine-sounding writing turns it into a rigid voxel robot with a metronome pulse, human writing turns it into a soft breathing figure with an uneven heartbeat. Each AI writing tell sparks off the head with its pattern number, and sentence lengths rise as an equalizer ring. Dark neon look, blue to violet. Also called an AI text visualizer or humanizer demo.">
+<link rel="icon" href="__FAVICON__">
+<style>
+:root{color-scheme:dark;--bg:#060816;--ink:#eef1ff;--muted:#9aa3c7;--glass:rgba(16,20,44,.62);--line:rgba(140,160,255,.18);--cyan:#04beff;--violet:#8750ff;--red:#ff4d6d;--amber:#ffb020;--green:#3ddc97}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Vazirmatn","Noto Sans Arabic",sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#bg{position:fixed;inset:0;background:radial-gradient(1200px 700px at 70% 35%,rgba(135,80,255,.22),transparent 60%),radial-gradient(900px 600px at 20% 80%,rgba(4,190,255,.14),transparent 60%),linear-gradient(180deg,#070a1c,#0b0820)}
+canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;cursor:grab}
+canvas#gl:active{cursor:grabbing}
+.brand{position:fixed;top:18px;left:22px;display:flex;align-items:center;gap:12px;z-index:3}
+.brand img{width:42px;height:42px;filter:drop-shadow(0 0 12px rgba(4,190,255,.45))}
+.brand b{display:block;font-size:20px;letter-spacing:.01em}
+.brand span{font-size:12px;color:var(--muted)}
+.brand a{color:var(--muted)}
+</style>
+<div id="bg"></div>
+<canvas id="gl" aria-label="3D bust that turns robotic or human depending on the text"></canvas>
+<div class="brand"><img src="__LOGO__" alt=""><div><b>Human Signal</b><span>Humanizer Omni v__VERSION__ · <a href="index.html">editor</a></span></div></div>
+
+<style>
+.panel{position:fixed;z-index:3;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px}
+#write{left:22px;bottom:22px;width:min(440px,calc(100vw - 44px));padding:14px}
+#write textarea{width:100%;height:150px;resize:vertical;background:rgba(5,8,22,.55);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px/1.55 Georgia,"Iowan Old Style",serif;outline:none}
+#write textarea:focus{border-color:rgba(4,190,255,.6);box-shadow:0 0 0 3px rgba(4,190,255,.15)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer;min-height:36px}
+button:hover{border-color:rgba(4,190,255,.6)}
+button.hot{background:linear-gradient(90deg,var(--cyan),var(--violet));border:0;color:#fff}
+.meta{font-size:12px;color:var(--muted);margin-left:auto}
+#read{right:22px;top:22px;width:min(330px,calc(100vw - 44px));padding:16px 18px}
+.big{display:flex;align-items:baseline;gap:10px}
+.big b{font-size:52px;line-height:1;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big span{color:var(--muted);font-size:13px}
+.meter{height:8px;border-radius:99px;background:linear-gradient(90deg,#ff4d6d,#ffb020 45%,#3ddc97);position:relative;margin:12px 0 6px}
+.meter i{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:#fff;box-shadow:0 0 10px #fff;transition:left .5s}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+#verdict{margin-top:10px;font-weight:600}
+#tells{list-style:none;padding:0;margin:10px 0 0;max-height:34vh;overflow:auto}
+#tells li{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+#tells .id{font-weight:700;border-radius:6px;text-align:center;padding:1px 0;align-self:start}
+.s-strong{background:rgba(255,77,109,.18);color:#ff8aa0}.s-medium{background:rgba(255,176,32,.16);color:#ffc35c}.s-weak{background:rgba(143,163,200,.16);color:#b8c6e6}
+#tells q{display:block;color:var(--muted);font-family:Georgia,serif;unicode-bidi:plaintext}
+#legend{right:22px;bottom:22px;width:min(330px,calc(100vw - 44px));padding:10px 14px;font-size:12px;color:var(--muted)}
+body.capture *{transition:none!important}
+@media (max-width:1180px){#legend{display:none}}
+@media (max-width:720px){#read{top:auto;bottom:250px;right:22px;padding:12px 14px}.big b{font-size:38px}#tells{max-height:18vh}#write textarea{height:96px}}
+.chip{position:fixed;z-index:2;pointer-events:none;font-size:12px;padding:4px 9px;border-radius:99px;white-space:nowrap;transform:translate(-50%,-120%);transition:opacity .6s;background:rgba(10,12,30,.75);border:1px solid}
+.bubble{position:fixed;z-index:2;pointer-events:none;width:58px;height:40px;border-radius:20px;background:linear-gradient(135deg,var(--cyan),#3d8bff);display:flex;align-items:center;justify-content:center;gap:5px;opacity:0;transition:opacity .3s}
+.bubble::after{content:"";position:absolute;left:8px;bottom:-7px;border:8px solid transparent;border-top-color:#2a9cff;border-bottom:0;transform:skewX(25deg)}
+.bubble i{width:7px;height:7px;border-radius:50%;background:#fff;animation:dot 1s infinite}
+.bubble i:nth-child(2){animation-delay:.15s}.bubble i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+#nogl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:40px;color:var(--muted)}
+</style>
+
+<section class="panel" id="read" aria-live="polite">
+  <div class="big"><b id="signal">--</b><span>human signal<br>out of 100</span></div>
+  <div class="meter"><i id="needle" style="left:50%"></i></div>
+  <div class="scale"><span>machine</span><span>mixed</span><span>human</span></div>
+  <div id="verdict">Type or paste a paragraph.</div>
+  <div class="meta" id="ctx" style="margin:4px 0 0"></div>
+  <ul id="tells"></ul>
+</section>
+
+<section class="panel" id="write">
+  <textarea id="txt" spellcheck="true" placeholder="Paste a paragraph. The bust reacts as you type: machine-sounding text turns it into voxels with a metronome pulse; human text makes it breathe."></textarea>
+  <div class="row">
+    <button class="hot" id="sAI">AI paragraph</button>
+    <button id="sHuman">Human rewrite</button>
+    <button id="sClear">Clear</button>
+    <span class="meta" id="wc"></span>
+  </div>
+</section>
+
+<div class="panel" id="legend">Voxels, a sweeping scan line and a steady metronome mean the text reads machine-made. Soft skin and an uneven heartbeat mean it reads human. Each spark is a tell; the ring shows sentence lengths.</div>
+<div class="bubble" id="bubble"><i></i><i></i><i></i></div>
+<div id="nogl">WebGL is turned off in this browser, so the 3D view can't run. The score on the right still works.</div>
+
+<script type="application/json" id="lexicon">__LEXICON__</script>
+<script>
+{
+"use strict";
+const LEX = JSON.parse(document.getElementById("lexicon").textContent);
+const $ = (id) => document.getElementById(id);
+/*__CORE__*/
+
+/* ---------- seeded random so every visit (and every capture) looks the same ---------- */
+let seed = 1337;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+/* ---------- a head as a signed distance field ---------- */
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+const smax = (a, b, k) => -smin(-a, -b, k);
+function ell(x, y, z, cx, cy, cz, rx, ry, rz) {
+  const px = (x - cx) / rx, py = (y - cy) / ry, pz = (z - cz) / rz;
+  const k0 = Math.sqrt(px * px + py * py + pz * pz);
+  const qx = px / rx, qy = py / ry, qz = pz / rz;
+  const k1 = Math.sqrt(qx * qx + qy * qy + qz * qz);
+  return k1 > 1e-6 ? k0 * (k0 - 1) / k1 : -Math.min(rx, ry, rz);
+}
+const sph = (x, y, z, cx, cy, cz, r) => Math.sqrt((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) - r;
+function cap(x, y, z, ax, ay, az, bx, by, bz, r) {
+  const pax = x - ax, pay = y - ay, paz = z - az, bax = bx - ax, bay = by - ay, baz = bz - az;
+  const h = Math.max(0, Math.min(1, (pax * bax + pay * bay + paz * baz) / (bax * bax + bay * bay + baz * baz)));
+  return Math.sqrt((pax - bax * h) ** 2 + (pay - bay * h) ** 2 + (paz - baz * h) ** 2) - r;
+}
+function head(x, y, z) {
+  const ax = Math.abs(x);
+  let d = ell(x, y, z, 0, 0.18, -0.07, 0.40, 0.43, 0.47);
+  d = smin(d, ell(x, y, z, 0, -0.13, 0.1, 0.30, 0.40, 0.35), 0.14);
+  d = smin(d, sph(x, y, z, 0, -0.45, 0.19, 0.12), 0.12);
+  d = smin(d, ell(ax, y, z, 0.16, -0.3, 0.06, 0.12, 0.13, 0.2), 0.1);
+  d = smin(d, ell(x, y, z, 0, 0.12, 0.33, 0.27, 0.06, 0.07), 0.07);
+  d = smin(d, ell(ax, y, z, 0.17, -0.1, 0.26, 0.11, 0.09, 0.09), 0.08);
+  d = smin(d, cap(x, y, z, 0, 0.06, 0.4, 0, -0.11, 0.5, 0.042), 0.05);
+  d = smin(d, ell(x, y, z, 0, -0.13, 0.455, 0.07, 0.035, 0.04), 0.03);
+  d = smax(d, -sph(ax, y, z, 0.12, 0.03, 0.41, 0.066), 0.04);
+  d = Math.min(d, sph(ax, y, z, 0.12, 0.03, 0.375, 0.05));
+  d = smin(d, ell(x, y, z, 0, -0.225, 0.39, 0.1, 0.03, 0.05), 0.02);
+  d = smin(d, ell(x, y, z, 0, -0.285, 0.375, 0.09, 0.032, 0.05), 0.02);
+  d = smax(d, -ell(x, y, z, 0, -0.255, 0.43, 0.09, 0.007, 0.04), 0.01);
+  d = smin(d, ell(ax, y, z, 0.395, 0.0, -0.04, 0.045, 0.11, 0.075), 0.04);
+  const neck = Math.max(Math.sqrt(x * x + (z + 0.03) ** 2) - 0.17, Math.abs(y + 0.74) - 0.3);
+  d = smin(d, neck, 0.12);
+  d = smin(d, ell(x, y, z, 0, -1.1, -0.06, 0.74, 0.2, 0.32), 0.16);
+  return d;
+}
+function grad(x, y, z) {
+  const e = 0.0015;
+  const gx = head(x + e, y, z) - head(x - e, y, z), gy = head(x, y + e, z) - head(x, y - e, z), gz = head(x, y, z + e) - head(x, y, z - e);
+  const l = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
+  return [gx / l, gy / l, gz / l];
+}
+function buildHead(n) {
+  const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), vox = new Float32Array(n * 3), rid = new Float32Array(n);
+  const G = 0.072;
+  let i = 0, tries = 0;
+  while (i < n && tries < n * 30) {
+    tries++;
+    let x = (rnd() * 2 - 1) * 0.8, y = -1.28 + rnd() * 1.98, z = (rnd() * 2 - 1) * 0.62;
+    let d = head(x, y, z), it = 0;
+    while (Math.abs(d) > 0.0015 && it < 12) { const g = grad(x, y, z); x -= g[0] * d; y -= g[1] * d; z -= g[2] * d; d = head(x, y, z); it++; }
+    if (Math.abs(d) > 0.003 || y < -1.26) continue;
+    const keep = y < -0.86 ? 0.35 : (z > 0.15 && y > -0.5 ? 1 : 0.8);
+    if (rnd() > keep) continue;
+    const g = grad(x, y, z);
+    pos.set([x, y, z], i * 3); nrm.set(g, i * 3);
+    vox.set([Math.round(x / G) * G, Math.round(y / G) * G, Math.round(z / G) * G], i * 3);
+    rid[i] = rnd(); i++;
+  }
+  return { pos, nrm, vox, rid, count: i };
+}
+
+/* ---------- tiny matrix helpers (column-major) ---------- */
+function persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); }
+function lookAt(e, c, u) {
+  let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2]; let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  return new Float32Array([xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1]);
+}
+function project(m, p) { // returns clip -> ndc
+  const x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+  return [x / w, y / w, w];
+}
+function mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+
+/* ---------- WebGL ---------- */
+const canvas = $("gl");
+const gl = canvas.getContext("webgl", { antialias: true, premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: true });
+const HEAD_VS = `
+attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aVox; attribute float aRnd;
+uniform mat4 uProj; uniform mat4 uView; uniform float uTime; uniform float uMorph; uniform float uBeat; uniform float uDpr; uniform vec4 uRip[8];
+varying vec3 vCol; varying float vA; varying float vM;
+void main(){
+  float m = uMorph;
+  float flow = sin(aPos.y*7.0 + uTime*1.3 + aRnd*6.283)*0.006 + sin(aPos.x*9.0 - uTime*0.9 + aRnd)*0.004;
+  vec3 hp = aPos + aNrm*(flow + uBeat*0.02);
+  float scan = smoothstep(0.035, 0.0, abs(fract(aVox.y*0.55 - uTime*0.35) - 0.5));
+  vec3 rp = aVox + (aPos - aVox)*0.42 + aNrm*(scan*0.05 + uBeat*0.012);
+  vec3 p = mix(hp, rp, m);
+  float rip = 0.0;
+  for (int i = 0; i < 8; i++) { float t = uTime - uRip[i].w; if (t > 0.0 && t < 2.2) { float d = distance(aPos, uRip[i].xyz); float w = d - t*0.85; rip += exp(-w*w*90.0)*(1.0 - t/2.2); } }
+  p += aNrm*rip*0.045;
+  vec4 mv = uView*vec4(p, 1.0);
+  gl_Position = uProj*mv;
+  vec3 nv = mat3(uView)*aNrm;
+  float facing = smoothstep(-0.25, 0.55, nv.z);
+  float light = 0.22 + 0.95*max(dot(normalize(aNrm), normalize(vec3(0.35, 0.55, 0.8))), 0.0);
+  float rim = pow(1.0 - abs(nv.z), 2.0);
+  vec3 cyan = vec3(0.016, 0.745, 1.0), violet = vec3(0.53, 0.31, 1.0), warm = vec3(1.0, 0.72, 0.62);
+  vec3 human = mix(cyan, violet, clamp(0.55 - aPos.y*0.75, 0.0, 1.0));
+  human = mix(human, warm, 0.28*light) * (0.45 + 0.95*light) + rim*0.55*cyan;
+  vec3 robot = mix(vec3(0.25, 0.85, 1.0), vec3(0.85, 0.95, 1.0), scan) * (0.55 + 0.45*light);
+  vCol = mix(human, robot, m) + rip*vec3(1.0, 0.45, 0.75);
+  vA = mix(0.10, 1.0, facing) * smoothstep(-1.3, -0.95, aPos.y);
+  vM = m;
+  gl_PointSize = (mix(3.3, 6.2, m) + rip*5.0) * uDpr * (2.8 / -mv.z);
+}`;
+const HEAD_FS = `
+precision mediump float; varying vec3 vCol; varying float vA; varying float vM;
+void main(){
+  vec2 c = gl_PointCoord - 0.5; float r = length(c);
+  float soft = smoothstep(0.5, 0.05, r);
+  float sq = step(max(abs(c.x), abs(c.y)), 0.40);
+  float a = mix(soft, sq*0.9, vM) * vA;
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(vCol*a*1.15, a*0.8);
+}`;
+const FX_VS = `
+attribute vec3 aPos; attribute vec4 aCol; attribute float aSize;
+uniform mat4 uProj; uniform mat4 uView; uniform float uDpr;
+varying vec4 vCol;
+void main(){ vec4 mv = uView*vec4(aPos,1.0); gl_Position = uProj*mv; vCol = aCol; gl_PointSize = aSize*uDpr*(2.6/-mv.z); }`;
+const FX_FS = `
+precision mediump float; varying vec4 vCol;
+void main(){ float r = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, r)*vCol.a; if (a < 0.01) discard; gl_FragColor = vec4(vCol.rgb*a, a); }`;
+function prog(vs, fs) {
+  const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+  const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+const S = { morph: 0.35, target: 0.35, t: 0, yaw: 0.5, pitch: 0.1, dist: 3.9, dragging: false, ripples: [], sparks: [], bars: [], barsShown: [], typingUntil: 0, lastHits: new Set(), chips: [] };
+let H = null, P1 = null, P2 = null, buf = {}, fxData = new Float32Array(9000 * 8), fxBuf = null, dpr = 1, proj = null, view = null;
+
+function initGL() {
+  H = buildHead(24000);
+  P1 = prog(HEAD_VS, HEAD_FS); P2 = prog(FX_VS, FX_FS);
+  for (const [k, arr, n] of [["pos", H.pos, 3], ["nrm", H.nrm, 3], ["vox", H.vox, 3], ["rnd", H.rid, 1]]) {
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); buf[k] = [b, n];
+  }
+  fxBuf = gl.createBuffer();
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
+}
+function attr(p, name, b, n, stride, off) { const loc = gl.getAttribLocation(p, name); if (loc < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, stride || 0, off || 0); }
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+function heartbeat(t, m) {
+  const bpm = 62 + 7 * Math.sin(t * 0.31) + 4 * Math.sin(t * 0.83 + 1.7);
+  const ph = (t * bpm / 60) % 1;
+  const lub = Math.exp(-(((ph - 0.04) / 0.035) ** 2)) + 0.6 * Math.exp(-(((ph - 0.22) / 0.045) ** 2));
+  const tick = 0.5 + 0.5 * Math.sign(Math.sin(t * Math.PI * 2 * 1.25)) * Math.min(1, Math.abs(Math.sin(t * Math.PI * 2 * 1.25)) * 6);
+  return lub * (1 - m) + tick * 0.55 * m;
+}
+const MOUTH = [0, -0.255, 0.43];
+function pointFor(key) { let h = 2166136261; for (const ch of String(key)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } const i = ((h >>> 0) % H.count); return [H.pos[i * 3], H.pos[i * 3 + 1], H.pos[i * 3 + 2], H.nrm[i * 3], H.nrm[i * 3 + 1], H.nrm[i * 3 + 2]]; }
+const COL = { strong: [1, 0.3, 0.43], medium: [1, 0.69, 0.13], weak: [0.56, 0.64, 0.78] };
+function burst(hit) {
+  const p = pointFor(hit.id + ":" + hit.start); const c = COL[hit.strength] || COL.weak;
+  for (let k = 0; k < 46; k++) {
+    const sp = 0.25 + rnd() * 0.7;
+    S.sparks.push({ x: p[0], y: p[1], z: p[2], vx: (p[3] + (rnd() - 0.5) * 0.9) * sp, vy: (p[4] + (rnd() - 0.3) * 0.9) * sp, vz: (p[5] + (rnd() - 0.5) * 0.9) * sp, life: 1, c });
+  }
+  S.chips.push({ p, text: "§" + hit.id + " " + hit.name, c, born: S.t });
+  if (S.chips.length > 4) S.chips.shift();
+}
+function step(dt) {
+  S.t += dt;
+  S.morph += (S.target - S.morph) * (1 - Math.exp(-dt * 2.2));
+  if (!S.dragging) S.yaw = 0.45 * Math.sin(S.t * 0.16) + 0.12;
+  for (let i = 0; i < S.bars.length; i++) S.barsShown[i] = (S.barsShown[i] || 0) + ((S.bars[i] || 0) - (S.barsShown[i] || 0)) * (1 - Math.exp(-dt * 4));
+  S.barsShown.length = S.bars.length;
+  for (const s of S.sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.vy -= 0.25 * dt; s.vx *= 0.985; s.vz *= 0.985; s.life -= dt * 0.55; }
+  S.sparks = S.sparks.filter(s => s.life > 0);
+}
+function render() {
+  const w = canvas.width, h = canvas.height; if (!w || !h) return;
+  const narrow = canvas.clientWidth < 720;
+  const tgt = [narrow ? 0 : -0.1, narrow ? -0.2 : -0.36, 0];
+  const eye = [tgt[0] + S.dist * Math.sin(S.yaw) * Math.cos(S.pitch), tgt[1] + S.dist * Math.sin(S.pitch) + 0.1, S.dist * Math.cos(S.yaw) * Math.cos(S.pitch)];
+  proj = persp(0.62, w / h, 0.1, 30); view = lookAt(eye, tgt, [0, 1, 0]);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(P1);
+  gl.uniformMatrix4fv(gl.getUniformLocation(P1, "uProj"), false, proj);
+  gl.uniformMatrix4fv(gl.getUniformLocation(P1, "uView"), false, view);
+  gl.uniform1f(gl.getUniformLocation(P1, "uTime"), S.t);
+  gl.uniform1f(gl.getUniformLocation(P1, "uMorph"), S.morph);
+  gl.uniform1f(gl.getUniformLocation(P1, "uBeat"), heartbeat(S.t, S.morph));
+  gl.uniform1f(gl.getUniformLocation(P1, "uDpr"), dpr * Math.max(0.75, Math.min(1.25, h / 1000)));
+  const rip = new Float32Array(32); S.ripples.slice(-8).forEach((r, i) => rip.set([r[0], r[1], r[2], r[3]], i * 4)); for (let i = S.ripples.length; i < 8; i++) rip[i * 4 + 3] = -99;
+  gl.uniform4fv(gl.getUniformLocation(P1, "uRip"), rip);
+  attr(P1, "aPos", buf.pos[0], 3); attr(P1, "aNrm", buf.nrm[0], 3); attr(P1, "aVox", buf.vox[0], 3); attr(P1, "aRnd", buf.rnd[0], 1);
+  gl.drawArrays(gl.POINTS, 0, H.count);
+  // fx: equalizer ring of sentence lengths + sparks
+  let n = 0; const put = (x, y, z, r, g, b, a, s) => { if (n >= 9000) return; fxData.set([x, y, z, r, g, b, a, s], n * 8); n++; };
+  const bars = S.barsShown, N = Math.max(bars.length, 1), R = 1.05, base = -1.06;
+  const uniform = S.morph;
+  for (let i = 0; i < bars.length; i++) {
+    const ang = (i / N) * Math.PI * 2 + S.t * 0.05, hgt = Math.min(bars[i], 40) / 40 * 1.0, steps = Math.max(1, Math.round(hgt / 0.03));
+    for (let k = 0; k < steps; k++) {
+      const f = k / Math.max(steps - 1, 1);
+      const col = [0.016 + f * 0.5, 0.75 - f * 0.4, 1.0];
+      put(Math.cos(ang) * R, base + k * 0.03, Math.sin(ang) * R - 0.06, col[0] * (1 - uniform) + 0.4 * uniform, col[1] * (1 - uniform) + 0.9 * uniform, 1, 0.95, 6.5);
+    }
+  }
+  for (let i = 0; i < 120; i++) { const a = i / 120 * Math.PI * 2; put(Math.cos(a) * R, base - 0.02, Math.sin(a) * R - 0.06, 0.3, 0.4, 0.9, 0.35, 2.2); }
+  for (const s of S.sparks) put(s.x, s.y, s.z, s.c[0], s.c[1], s.c[2], Math.max(0, s.life), 5.5 * s.life + 1.5);
+  gl.useProgram(P2);
+  gl.uniformMatrix4fv(gl.getUniformLocation(P2, "uProj"), false, proj);
+  gl.uniformMatrix4fv(gl.getUniformLocation(P2, "uView"), false, view);
+  gl.uniform1f(gl.getUniformLocation(P2, "uDpr"), dpr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, fxBuf); gl.bufferData(gl.ARRAY_BUFFER, fxData.subarray(0, n * 8), gl.DYNAMIC_DRAW);
+  attr(P2, "aPos", fxBuf, 3, 32, 0); attr(P2, "aCol", fxBuf, 4, 32, 12); attr(P2, "aSize", fxBuf, 1, 32, 28);
+  gl.drawArrays(gl.POINTS, 0, n);
+  overlays();
+}
+function toScreen(p) { const m = mul(proj, view); const q = project(m, p); return [(q[0] * 0.5 + 0.5) * canvas.clientWidth, (-q[1] * 0.5 + 0.5) * canvas.clientHeight, q[2]]; }
+const chipEls = [];
+function overlays() {
+  for (let i = 0; i < 4; i++) {
+    if (!chipEls[i]) { const el = document.createElement("div"); el.className = "chip"; document.body.appendChild(el); chipEls[i] = el; }
+    const c = S.chips[i], el = chipEls[i];
+    if (!c) { el.style.opacity = 0; continue; }
+    const age = S.t - c.born, sp = toScreen([c.p[0] + c.p[3] * 0.28, c.p[1] + c.p[4] * 0.28 + age * 0.05, c.p[2] + c.p[5] * 0.28]);
+    el.textContent = c.text; el.style.left = sp[0] + "px"; el.style.top = sp[1] + "px";
+    el.style.opacity = age < 3.2 ? 1 : 0; el.style.color = `rgb(${c.c.map(v => Math.round(v * 255)).join(",")})`; el.style.borderColor = el.style.color;
+  }
+  const b = $("bubble"), sp = toScreen([0.36, 0.62, 0.2]);
+  b.style.left = sp[0] + "px"; b.style.top = sp[1] + "px"; b.style.opacity = S.t < S.typingUntil ? 1 : 0;
+}
+
+/* ---------- reading the text ---------- */
+const AI_SAMPLE = "In today's rapidly evolving digital landscape, remote work has become more than just a trend — it's a fundamental shift in how we think about productivity. Moreover, companies that embrace flexible work arrangements are poised to unlock unprecedented levels of innovation, engagement, and growth. Furthermore, a 2023 survey of 1,200 employees found that 68% preferred hybrid schedules. The result? A workforce that is happier, healthier, and more motivated than ever before. Let that sink in.";
+const HUMAN_SAMPLE = "Remote work has changed how many companies think about productivity. Firms that offer flexible arrangements expect gains in innovation, engagement and growth. Workers want it too: in a 2023 survey of 1,200 employees, 68% preferred hybrid schedules. The promise is a happier, healthier and more motivated workforce.";
+const escH = (s) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function read(text, quiet) {
+  if (!text.trim()) {
+    S.target = 0.35; S.bars = [];
+    $("signal").textContent = "--"; $("needle").style.left = "50%"; $("verdict").textContent = "Type or paste a paragraph."; $("tells").innerHTML = ""; $("ctx").textContent = ""; $("wc").textContent = "";
+    S.lastHits = new Set(); return;
+  }
+  const r = analyze(text, "auto", null);
+  const human = 100 - r.score;
+  S.target = Math.max(0, Math.min(1, (r.score - 8) / 62));
+  S.bars = sentences(blankNoise(text)).map(s => words(s[2]).length);
+  $("signal").textContent = human; $("needle").style.left = `calc(${human}% - 2px)`;
+  $("verdict").textContent = { Clean: "Reads human.", Light: "Mostly human, a few tells.", Mixed: "Mixed: clear machine habits.", Heavy: "Reads machine-made.", Saturated: "Reads machine-made, top to bottom." }[r.verdict];
+  $("ctx").textContent = `${r.detected ? "auto: " + CTX_LABELS[r.mode] : r.mode} · ${r.lang} · ${r.words} words`;
+  $("wc").textContent = `${r.hits.length} tells`;
+  const order = { strong: 0, medium: 1, weak: 2 };
+  const top = r.hits.slice().sort((a, b) => order[a.strength] - order[b.strength] || a.start - b.start).slice(0, 12);
+  $("tells").innerHTML = top.map(h => `<li><span class="id s-${h.strength}">§${h.id}</span><span>${escH(h.name)}<q>${escH(h.match.slice(0, 60))}</q></span></li>`).join("");
+  const now = new Set(r.hits.map(h => h.id + ":" + h.match));
+  if (!quiet) for (const h of r.hits) if (!S.lastHits.has(h.id + ":" + h.match) && h.strength !== "weak") burst(h);
+  S.lastHits = now;
+}
+let tmr = null;
+function typed() { S.typingUntil = S.t + 0.9; S.ripples.push([MOUTH[0], MOUTH[1], MOUTH[2], S.t]); if (S.ripples.length > 8) S.ripples.shift(); clearTimeout(tmr); tmr = setTimeout(() => read($("txt").value), 140); }
+$("txt").addEventListener("input", typed);
+$("sAI").onclick = () => { $("txt").value = AI_SAMPLE; typed(); };
+$("sHuman").onclick = () => { $("txt").value = HUMAN_SAMPLE; typed(); };
+$("sClear").onclick = () => { $("txt").value = ""; read(""); };
+
+/* ---------- drag to turn, wheel to zoom ---------- */
+let lx = 0, ly = 0;
+canvas.addEventListener("pointerdown", e => { S.dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => { if (!S.dragging) return; S.yaw -= (e.clientX - lx) * 0.006; S.pitch = Math.max(-0.5, Math.min(0.6, S.pitch + (e.clientY - ly) * 0.004)); lx = e.clientX; ly = e.clientY; });
+canvas.addEventListener("pointerup", () => { S.dragging = false; });
+canvas.addEventListener("wheel", e => { e.preventDefault(); S.dist = Math.max(2.2, Math.min(5.5, S.dist + e.deltaY * 0.002)); }, { passive: false });
+
+/* ---------- run ---------- */
+const capture = /[?&]capture/.test(location.search);
+if (capture) document.body.classList.add('capture');
+window.HS = { S, step, render, read, burst, setText: (t, quiet) => { $("txt").value = t; read(t, quiet); }, samples: { AI_SAMPLE, HUMAN_SAMPLE } };
+if (!gl) { $("nogl").style.display = "flex"; $("txt").addEventListener("input", () => read($("txt").value)); }
+else {
+  try {
+    initGL(); resize(); window.addEventListener("resize", resize);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!capture) {
+      let last = performance.now();
+      const loop = (now) => { const dt = Math.min(0.05, (now - last) / 1000) * (reduce ? 0.3 : 1); last = now; step(dt); render(); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    } else { step(0.016); render(); }
+  } catch (e) { $("nogl").style.display = "flex"; $("nogl").textContent = "The 3D view couldn't start: " + e.message; }
+}
+}
+</script>
+</body>
+</html>

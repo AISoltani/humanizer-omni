@@ -1,0 +1,20 @@
+# GitHub Actions: fail a pull request when changed docs read as AI-written.
+# Copy to .github/workflows/humanizer-gate.yml in your repository.
+name: humanizer-gate
+on: pull_request
+jobs:
+  prose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install "git+https://github.com/AISoltani/humanizer-omni"
+      - name: Score changed Markdown
+        run: |
+          status=0
+          for f in $(git diff --name-only --diff-filter=AM origin/${{ github.base_ref }}... -- '*.md'); do
+            echo "::group::$f"; hz score "$f" --fail-above 40 || status=1; echo "::endgroup::"
+          done
+          exit $status

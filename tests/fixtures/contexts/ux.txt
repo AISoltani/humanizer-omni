@@ -1,0 +1,5 @@
+Save
+Cancel
+Try again
+Couldn't upload {filename}. Check your connection and retry.
+You have {count} unread messages.

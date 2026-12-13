@@ -1,0 +1,14 @@
+{
+  "name": "humanizer-omni",
+  "owner": {
+    "name": "Humanizer Omni contributors"
+  },
+  "plugins": [
+    {
+      "name": "humanizer-omni",
+      "source": "./",
+      "description": "Rewrite AI-sounding text so it reads like a person wrote it, without changing what it says.",
+      "version": "1.1.0"
+    }
+  ]
+}

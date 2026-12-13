@@ -1,0 +1,6 @@
+- id: humanizer-score
+  name: humanizer score
+  description: Fail when staged prose reads as AI-written (score above the threshold).
+  entry: python3 scripts/hz.py score --fail-above 40
+  language: python
+  files: \.(md|markdown|txt|rst)$

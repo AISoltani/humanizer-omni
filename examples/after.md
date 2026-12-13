@@ -1,0 +1,1 @@
+Remote work has changed how many companies think about productivity. Firms that offer flexible arrangements expect gains in innovation, engagement and growth. Workers want it too: in a 2023 survey of 1,200 employees, 68% preferred hybrid schedules. The promise is a happier, healthier and more motivated workforce.
