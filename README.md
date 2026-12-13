@@ -20,8 +20,7 @@
 <a href="#it-reads-the-context-first"><b>Context</b></a> ·
 <a href="#works-with-every-model"><b>Models</b></a> ·
 <a href="#how-it-works"><b>How it works</b></a> ·
-<a href="INSTALL.md"><b>Install guide</b></a> ·
-<a href="README.fa.md"><b>فارسی</b></a>
+<a href="INSTALL.md"><b>Install guide</b></a>
 </p>
 
 </div>

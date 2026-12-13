@@ -41,6 +41,6 @@
 <text x="390" y="388" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#8f9ad0">machine</text>
 <text x="750" y="388" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#8f9ad0">human</text>
 <text x="1210" y="370" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#c9d2ff">Claude · ChatGPT · Gemini · local models</text>
-<text x="1210" y="396" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#8f9ad0">v1.1.0 · 40 patterns · 13 genres · 13 languages · fact-lock</text>
+<text x="1210" y="396" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#8f9ad0">v1.1.1 · 40 patterns · 13 genres · 13 languages · fact-lock</text>
 </g>
 </svg>

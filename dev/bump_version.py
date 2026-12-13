@@ -68,7 +68,7 @@ def main() -> int:
         set_json(path, lambda d: d.__setitem__("version", new))
     set_json(".claude-plugin/marketplace.json", lambda d: [pl.__setitem__("version", new) for pl in d["plugins"]])
     set_json("scripts/humanizer_omni/data/lexicon.json", lambda d: d.__setitem__("version", new))
-    for doc in ("README.md", "INSTALL.md", "README.fa.md"):
+    for doc in ("README.md", "INSTALL.md", "assets/banner.svg"):
         p = ROOT / doc
         if p.exists():
             t = p.read_text(encoding="utf-8")
