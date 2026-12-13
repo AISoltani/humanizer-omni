@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "note": "Lexicon for Humanizer Omni. Read by the Python engine and the web app. Edit freely: remove a word you use on purpose, add a tell you keep seeing. Regexes compile in both Python and JavaScript; flags are separate.",
   "english": {
     "tier1": [

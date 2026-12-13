@@ -3,7 +3,7 @@ name: humanizer-omni
 description: "Rewrite AI-sounding text so it reads like a person wrote it, keeping every fact. Auto-detects genre (academic, professional, social...) and language. Use to humanize or check drafts."
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: "Humanizer Omni contributors"
 ---
 
@@ -75,7 +75,7 @@ Don't add mistakes, typos or random words to look human. Don't add jokes, opinio
 
 ## What to return
 
-- **Pasted text (default):** the final rewrite first. Then a short note: the main tells removed (by § number), anything you left on purpose, and anything you could not verify. For a paragraph, one or two lines is enough. If the user asked for the full process, show the first draft, the tells that survived it, and the final version.
+- **Pasted text (default):** the final rewrite first. Then a short note in plain sentences, not labeled bullets: the main tells you removed, named in words ("the stock opener", "the not-X-but-Y contrast"), anything you left on purpose, and anything you could not verify. Keep it to about three lines for an email or a paragraph. Add § numbers only when the user asks for an audit or the full process. If they asked for the full process, show the first draft, the tells that survived it, and the final version.
 - **Audit (`--audit`):** findings grouped by severity (strong, medium, weak), each with its location, the § number, the quoted phrase and a suggested fix. No rewrite. Never turn an audit into a rewrite on your own.
 - **Document mode** (a file, about 1,500 words or more, or titled sections): audit first and stop, unless the user already asked for the edits. When applying: freeze headings, section order, tables, figures, equations, code, footnotes, link targets, IDs and every citation. Edit prose inside the structure. Run the no-edit check per section and skip clean sections. Report changed spans as `location: before → after`, plus a one-line summary per section, instead of pasting the whole document back.
 - **File writing:** read the whole current file from disk first. Write the result to a new file next to it (`report.md` → `report.humanized.md`) unless the user asked you to edit in place. Change prose only: code blocks, inline code, commands, paths, YAML front matter, data and link targets stay byte-for-byte the same. Then run `python3 scripts/hz.py compare ORIGINAL NEW` and report how many sections you reviewed. For `.docx` and other binary formats, use `python3 scripts/hz.py rewrite` (it keeps paragraph formatting) or return the changed spans.

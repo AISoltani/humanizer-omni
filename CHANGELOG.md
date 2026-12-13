@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 (2026-12-13)
+
+- Fact check: contractions such as I'd, I'm, We'll and It's no longer show up as possible new names; a possessive such as Sarah's counts as the name Sarah, and real new names are still flagged
+- Rewrite notes are shorter and in plain sentences: tells are named in words, and § numbers appear only in audits or when the full process is asked for
+- Two new tests (48 in total)
+
 ## 1.1.0 (2026-12-13)
 
 - Automatic context detection: the genre (academic, professional, technical, social, legal, medical, creative, email, resume, interface text, informal) is chosen from the text; aliases such as --professional and --paper

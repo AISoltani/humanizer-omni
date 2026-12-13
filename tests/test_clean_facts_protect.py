@@ -77,6 +77,19 @@ class FactTests(unittest.TestCase):
         self.assertTrue({"citations", "code"} <= lost)
 
 
+    def test_contractions_are_not_new_names(self):
+        a = "Hi Sarah, I wanted to reach out about the Q3 numbers.\n\nBest regards,\nAli"
+        b = "Hi Sarah, and I'd like to talk about the Q3 numbers. I'm free, and It's fine, and Sarah's team agrees.\n\nBest regards,\nAli"
+        r = facts.compare(a, b)
+        added = [x for w in r["warnings"] if w["kind"] == "names" for x in w.get("added", [])]
+        self.assertEqual(added, [])
+
+    def test_real_new_name_still_flagged(self):
+        r = facts.compare("The team approved the plan.", "The team, led by Michael Chen, approved the plan.")
+        added = [x for w in r["warnings"] if w["kind"] == "names" for x in w.get("added", [])]
+        self.assertIn("Michael Chen", added)
+
+
 class ProtectTests(unittest.TestCase):
     def test_round_trip_markdown_and_latex(self):
         md = fixture("ai_blog.md")

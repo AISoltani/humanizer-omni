@@ -3,10 +3,10 @@
 <img src="assets/banner.svg" alt="Humanizer Omni: write like a person, keep every fact" width="100%">
 
 <p>
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.0-8750ff?style=for-the-badge" alt="Version 1.1.0"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.1-8750ff?style=for-the-badge" alt="Version 1.1.1"></a>
 <a href="#install-in-30-seconds"><img src="https://img.shields.io/badge/works%20with-Claude%20%C2%B7%20ChatGPT%20%C2%B7%20Gemini-04beff?style=for-the-badge" alt="Works with Claude, ChatGPT and Gemini"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3ddc97?style=for-the-badge" alt="MIT license"></a>
-<img src="https://img.shields.io/badge/tests-46%20passing-2ea44f?style=for-the-badge" alt="46 tests passing">
+<img src="https://img.shields.io/badge/tests-48%20passing-2ea44f?style=for-the-badge" alt="48 tests passing">
 <a href="https://github.com/AISoltani/humanizer-omni/stargazers"><img src="https://img.shields.io/github/stars/AISoltani/humanizer-omni?style=for-the-badge&color=f5b700" alt="GitHub stars"></a>
 </p>
 
@@ -42,7 +42,7 @@ One ZIP file installs Humanizer Omni everywhere you write:
 - Every name, number, link and citation is checked after each rewrite, so nothing in your text changes meaning.
 
 <p align="center">
-<a href="https://github.com/AISoltani/humanizer-omni/releases/latest/download/humanizer-omni-v1.1.0.zip"><img src="https://img.shields.io/badge/Download-humanizer--omni--v1.1.0.zip-04beff?style=for-the-badge&logo=github&logoColor=white" alt="Download humanizer-omni-v1.1.0.zip" height="44"></a>
+<a href="https://github.com/AISoltani/humanizer-omni/releases/latest/download/humanizer-omni-v1.1.1.zip"><img src="https://img.shields.io/badge/Download-humanizer--omni--v1.1.1.zip-04beff?style=for-the-badge&logo=github&logoColor=white" alt="Download humanizer-omni-v1.1.1.zip" height="44"></a>
 </p>
 
 <p align="center"><sub>Free and MIT licensed. Every version is on the <a href="https://github.com/AISoltani/humanizer-omni/releases">Releases page</a>. Next step: <a href="#install-in-30-seconds">install in 30 seconds</a>.</sub></p>
@@ -88,7 +88,7 @@ Open <code>scripts/humanizer_omni/web/index.html</code> in any browser. It score
 
 ## Install in 30 seconds
 
-**[Download humanizer-omni-v1.1.0.zip](https://github.com/AISoltani/humanizer-omni/releases/latest/download/humanizer-omni-v1.1.0.zip)**, or pick any version on the [Releases page](https://github.com/AISoltani/humanizer-omni/releases). Use that file rather than the Download ZIP button under the green Code menu: Claude only accepts a ZIP whose folder is named `humanizer-omni`.
+**[Download humanizer-omni-v1.1.1.zip](https://github.com/AISoltani/humanizer-omni/releases/latest/download/humanizer-omni-v1.1.1.zip)**, or pick any version on the [Releases page](https://github.com/AISoltani/humanizer-omni/releases). Use that file rather than the Download ZIP button under the green Code menu: Claude only accepts a ZIP whose folder is named `humanizer-omni`.
 
 | You use | Do this |
 |---|---|
@@ -199,7 +199,7 @@ Humanizer Omni edits for human readers. It doesn't promise to get past AI detect
 
 ## Versions
 
-The current release is **1.1.0** ([changelog](CHANGELOG.md)). Versions follow semantic versioning: patch releases fix things, minor releases add patterns, genres, languages or providers, and a major release would only come with renumbered patterns or a changed output format. `hz --version` prints the installed version.
+The current release is **1.1.1** ([changelog](CHANGELOG.md)). Versions follow semantic versioning: patch releases fix things, minor releases add patterns, genres, languages or providers, and a major release would only come with renumbered patterns or a changed output format. `hz --version` prints the installed version.
 
 <details>
 <summary><b>Project layout</b></summary>
@@ -212,7 +212,7 @@ The current release is **1.1.0** ([changelog](CHANGELOG.md)). Versions follow se
 | `scripts/hz.py`, `scripts/humanizer_omni/` | The engine: detector, context, fact-lock, cleaner, rewrite pipeline, providers, MCP and web server, web pages |
 | `install.py`, `install.sh`, `install.ps1` | One-command installer |
 | `integrations/` | Copy-paste files for custom GPTs, Cursor, Copilot, Windsurf, AGENTS.md; MCP setup; CI gate |
-| `tests/`, `evals/` | 46 automated tests and edit-boundary cases in English, Persian and Chinese |
+| `tests/`, `evals/` | 48 automated tests and edit-boundary cases in English, Persian and Chinese |
 | `dev/` | Build, validation, release and asset scripts |
 
 </details>

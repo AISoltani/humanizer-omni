@@ -97,11 +97,33 @@ def ledger(text: str) -> Dict[str, List[str]]:
 _DAYS = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
 
 
+# "I'd", "We'll", "Don't": a contraction is never a name.
+_CONTRACTION = re.compile(r"^[A-Za-z]+['\u2019](?:d|m|ll|re|ve|t)$")
+# "It's", "That's", "Let's": the stem is an everyday word, not a name.
+_COMMON_S = {"it", "that", "there", "here", "he", "she", "what", "who", "where", "how", "when", "let", "this"}
+
+
+def _name_token(word: str) -> str:
+    """The name inside one capitalized word, or "" when the word is not a name."""
+    if _CONTRACTION.match(word):
+        return ""
+    base = re.sub(r"['\u2019]s$", "", word)
+    if base != word and base.lower() in _COMMON_S:
+        return ""
+    return base
+
+
 def _names(text: str) -> List[str]:
     """Capitalized words that are not at the start of a sentence: likely names."""
     names = []
-    for m in re.finditer(r"(?<=[a-z0-9,;:)] )([A-Z][a-zA-Z'\-]+(?:[ \t]+(?:of[ \t]+|de[ \t]+|van[ \t]+)?[A-Z][a-zA-Z'\-]+)*)", blank_noise(text)):
-        n = m.group(1)
+    for m in re.finditer(r"(?<=[a-z0-9,;:)] )([A-Z][a-zA-Z'\u2019\-]+(?:[ \t]+(?:of[ \t]+|de[ \t]+|van[ \t]+)?[A-Z][a-zA-Z'\u2019\-]+)*)", blank_noise(text)):
+        words = m.group(1).split()
+        while words and not _name_token(words[0]):
+            words.pop(0)
+        if not words:
+            continue
+        words[-1] = _name_token(words[-1]) or words[-1]
+        n = " ".join(words)
         if len(n) > 2 and n.upper() != n and n.split()[0].lower() not in MONTHS and n not in _DAYS:
             names.append(n)
     return names

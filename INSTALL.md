@@ -2,13 +2,13 @@
 
 One ZIP works everywhere. Pick the place you write.
 
-Get [`humanizer-omni-v1.1.0.zip`](https://github.com/AISoltani/humanizer-omni/releases/latest/download/humanizer-omni-v1.1.0.zip) from the project's [Releases page](https://github.com/AISoltani/humanizer-omni/releases). The Download ZIP button under GitHub's green Code menu makes a folder called `humanizer-omni-main`, and Claude rejects a skill whose folder name differs from its name.
+Get [`humanizer-omni-v1.1.1.zip`](https://github.com/AISoltani/humanizer-omni/releases/latest/download/humanizer-omni-v1.1.1.zip) from the project's [Releases page](https://github.com/AISoltani/humanizer-omni/releases). The Download ZIP button under GitHub's green Code menu makes a folder called `humanizer-omni-main`, and Claude rejects a skill whose folder name differs from its name.
 
 ## Upload the ZIP (no terminal)
 
 | App | Where | Steps |
 |---|---|---|
-| Claude (claude.ai and Claude Desktop) | Customize, then Skills | Add, upload `humanizer-omni-v1.1.0.zip`, turn it on. Code execution must be on in Settings, Capabilities |
+| Claude (claude.ai and Claude Desktop) | Customize, then Skills | Add, upload `humanizer-omni-v1.1.1.zip`, turn it on. Code execution must be on in Settings, Capabilities |
 | ChatGPT | Skills | Create, then Upload from your computer, choose the ZIP |
 | Gemini (web, Mac and mobile apps) | Skills | Create, then Upload, choose the ZIP |
 | Gemini in Chrome | `chrome://skills` | Create, then Upload file, choose the ZIP |
